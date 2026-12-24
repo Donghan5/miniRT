@@ -1,0 +1,6 @@
+*.o
+*.a
+.objs/
+.deps/
+/miniRT
+.vscode/

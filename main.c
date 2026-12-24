@@ -6,7 +6,7 @@
 /*   By: donghank <donghank@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/07 20:39:54 by pzinurov          #+#    #+#             */
-/*   Updated: 2024/12/17 13:48:44 by donghank         ###   ########.fr       */
+/*   Updated: 2026/12/24 13:34:13 by donghank         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,12 +23,12 @@ int	close_window(t_info *info)
 
 void	install_hooks(t_info *info)
 {
-	mlx_hook(info->win, 17, 0, close_window, info);
-	mlx_hook(info->win, 2, 1L << 0, key_pressed, info);
-	mlx_hook(info->win, 3, 1L << 1, key_off, info);
-	mlx_hook(info->win, 4, 1L << 2, mouse_clicks, info);
-	mlx_hook(info->win, 5, 1L << 3, mouse_off, info);
-	mlx_hook(info->win, 6, 1L << 13, mouse_moves, info);
+	mlx_hook(info->win, 17, 0, (void *)close_window, info);
+	mlx_hook(info->win, 2, 1L << 0, (void *)key_pressed, info);
+	mlx_hook(info->win, 3, 1L << 1, (void *)key_off, info);
+	mlx_hook(info->win, 4, 1L << 2, (void *)mouse_clicks, info);
+	mlx_hook(info->win, 5, 1L << 3, (void *)mouse_off, info);
+	mlx_hook(info->win, 6, 1L << 13, (void *)mouse_moves, info);
 }
 
 void	info_initializer(t_info *info)
@@ -66,7 +66,7 @@ int	main(int argc, char **argv)
 	info.win = mlx_win;
 	info_initializer(&info);
 	install_hooks(&info);
-	mlx_loop_hook(info.mlx, render_next_frame, &info);
+	mlx_loop_hook(info.mlx, (void *)render_next_frame, &info);
 	mlx_loop(info.mlx);
 	close_window(&info);
 	return (exit(0), 0);

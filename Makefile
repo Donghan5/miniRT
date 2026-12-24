@@ -4,10 +4,8 @@ SRC += calc_intersections/intersect_cylinder.c calc_intersections/intersect_plan
 SRC += calc_light/calc_diffuse_spec.c calc_light/check_shadow.c
 SRC += info_block/info_block.c info_block/print_info_block.c
 SRC += io/key_actions.c io/mouse_actions.c io/update_movement.c
-SRC += parsing/init_shape.c parsing/init.c parsing/parse_tool.c parsing/parse_utils.c parsing/parsing.c \
-	parsing/process_parse.c parsing/stock_ambient.c parsing/stock_basic.c parsing/stock_cam.c parsing/stock_cone.c \
-	parsing/stock_cylinder.c parsing/stock_light.c parsing/stock_plane.c parsing/stock_sphere.c parsing/type.c \
-	parsing/free.c parsing/check.c parsing/valid.c
+SRC += parsing/check.c parsing/check_line.c parsing/init_scene.c parsing/parse_settings.c \
+	parsing/parse_shapes.c parsing/parse_utils.c parsing/parsing.c parsing/read_values.c
 SRC += render/fill_material.c render/frame_render.c render/get_checker_color.c render/render_scene.c render/trace_ray.c
 SRC += tools/extra_operations.c tools/free_tools.c tools/ft_atod.c tools/vector_operations.c tools/tools.c
 

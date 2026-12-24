@@ -6,7 +6,7 @@
 /*   By: pzinurov <pzinurov@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/12/09 18:31:21 by pzinurov          #+#    #+#             */
-/*   Updated: 2024/12/15 17:56:52 by pzinurov         ###   ########.fr       */
+/*   Updated: 2026/12/24 13:34:13 by donghank         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ static t_color	calc_diffuse(t_light *light,
 
 static t_color	calc_specular(t_light *light, t_hit_material closest,
 	t_ray ray, double shadow)
-{		
+{
 	t_vec3	view_dir;
 	t_vec3	reflect_dir;
 	t_vec3	light_dir;

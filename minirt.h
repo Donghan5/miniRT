@@ -6,7 +6,7 @@
 /*   By: donghank <donghank@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/07 20:40:16 by pzinurov          #+#    #+#             */
-/*   Updated: 2024/12/17 14:50:54 by donghank         ###   ########.fr       */
+/*   Updated: 2026/12/24 13:34:27 by donghank         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,36 +25,36 @@
 # define SCREEN_WIDTH 900
 # define MAX_DEPTH 3
 # define EPSILON 0.0001
-# define PARSE_ERR "Fail to parse"
-# define RGB "Fail to parse RGB"
-# define COOR_ERR "Fail to coordinate parse"
-# define ORI_ERR "Fail to orientation parse"
+# define OPEN_ERR "Fail to open the file"
+# define ALLOC_ERR "Fail to allocate memory"
+# define RGB_ERR "RGB value is out of range"
 
 typedef char	t_bool;
 
-typedef struct s_indices
+/* how often the elements that must be unique are defined */
+typedef struct s_unique
 {
-	int	sp_idx;
-	int	pl_idx;
-	int	cy_idx;
-	int	l_idx;
-	int	co_idx;
-	int	fd;
-}				t_indices;
+	int	ambient;
+	int	camera;
+	int	light;
+}				t_unique;
 
-typedef struct s_vec3 {
+typedef struct s_vec3
+{
 	double	x;
 	double	y;
 	double	z;
 }				t_vec3;
 
-typedef struct s_color {
+typedef struct s_color
+{
 	int	r;
 	int	g;
 	int	b;
 }				t_color;
 
-typedef struct s_ray {
+typedef struct s_ray
+{
 	t_vec3	origin;
 	t_vec3	direction;
 }				t_ray;
@@ -194,17 +194,6 @@ typedef struct s_info
 	t_bool	is_checker;
 }				t_info;
 
-typedef struct s_count
-{
-	int	a_count;
-	int	c_count;
-	int	l_count;
-	int	sp_count;
-	int	pl_count;
-	int	cy_count;
-	int	co_count;
-}				t_count;
-
 typedef struct s_intersection
 {
 	t_vec3	axis;
@@ -267,61 +256,30 @@ void	update_movement(t_info *info, int keycode, int is_pressed);
 
 //	parsing
 //		check.c
-void	check_int(int fd, char *map_info, size_t *i);
-void	check_doub(int fd, char *map_info, size_t *i);
-void	check_three(int fd, char *map_info, size_t *i, char *type);
-void	check_validity(char *map_info, int fd);
-//		free.c
-void	free_doub_array(char **strs);
-//		init_shape.c
-void	init_light(t_scene *scene);
-void	init_cone(t_scene *scene);
-void	init_sphere(t_scene *scene);
-void	init_plane(t_scene *scene);
-void	init_cylinder(t_scene *scene);
-//		init.c
+void	check_values(int fd, char *line, size_t *i, char *types);
+//		check_line.c
+void	check_line(char *line, int fd);
+//		init_scene.c
 void	init_scene(char *path, t_scene *scene);
-void	init_ambient(t_scene *scene);
-void	init_camera(t_scene *scene);
-void	init_indices(t_indices *indices);
-void	init_count(t_count *count);
-//		parse_tool.c
-t_bool	is_rt_extension(char *map_name);
-void	count_objs(char *path, t_scene *scene);
+//		parse_settings.c
+char	*parse_ambient(char *cursor, t_scene *scene);
+char	*parse_camera(char *cursor, t_scene *scene);
+char	*parse_light(char *cursor, t_scene *scene);
+//		parse_shapes.c
+char	*parse_sphere(char *cursor, t_scene *scene);
+char	*parse_plane(char *cursor, t_scene *scene);
+char	*parse_cylinder(char *cursor, t_scene *scene);
+char	*parse_cone(char *cursor, t_scene *scene);
 //		parse_utils.c
-void	handle_error(char *msg);
 int		ft_isspace(char c);
-int		is_empty_or_comment(char *line);
+t_bool	is_empty_or_comment(char *line);
+t_bool	is_rt_extension(char *path);
 //		parsing.c
 void	parse_scene(char *path, t_scene *scene);
-//		process_parse.c
-void	handle_error_free(char *map_line, char *msg);
-void	process_parse(char *map_line, t_scene *scene, t_indices *indices);
-//		stock_ambient.c
-void	stock_ambient(int fd, t_scene *scene, char *info_map);
-//		stock_basic.c
-t_bool	stock_rgb(t_color *color, char **rgb_infos);
-void	stock_infos(int fd, int type, t_scene *scene, char *info_map);
-//		stock_cam.c
-void	stock_cam(int fd, t_scene *scene, char *info_map);
-//		stock_cone.c
-void	stock_cone(t_scene *scene, char *info_map, t_indices *indices);
-//		stock_cylinder.c
-void	stock_cylinder(t_scene *scene, char *info_map, t_indices *indices);
-//		stock_light.c
-void	stock_light(t_scene *scene, char *info_map, t_indices *indices);
-//		stock_plane.c
-void	stock_plane(t_scene *scene, char *info_map, t_indices *indices);
-//		stock_sphere.c
-void	stock_sphere(t_scene *scene, char *info_map, t_indices *indices);
-//		type.c
-int		get_type(char *map_info);
-//		valid.c
-void	validity_type_one(char *map_info, size_t *i, int fd);
-void	validity_type_two(char *map_info, size_t *i, int fd);
-void	validity_type_three(char *map_info, size_t *i, int fd);
-void	validity_type_four(char *map_info, size_t *i, int fd);
-void	validity_type_five(char *map_info, size_t *i, int fd);
+//		read_values.c
+double	read_double(char **cursor);
+t_vec3	read_vec3(char **cursor);
+t_bool	read_color(char **cursor, t_color *color);
 
 //	render
 //		fill_material.c
@@ -334,7 +292,6 @@ t_color	get_checker_color(t_vec3 hit_point,
 //		render_scene.c
 void	render_scene(t_info *info);
 int		close_window(t_info *info);
-void	handle_map_check(char *map_line, t_scene *scene, t_indices *indices);
 //		trace_ray.c
 t_color	trace_ray(t_ray ray, t_info *info, int depth);
 
@@ -347,19 +304,16 @@ t_vec3	vec3_reflect(t_vec3 v, t_vec3 n);
 t_vec3	vec3_cross(t_vec3 a, t_vec3 b);
 //		free_tools.c
 void	exit_error(int fd, char *line, t_scene *scene, char *message);
-void	smart_free(void *element);
 void	free_scene_safe(t_scene *scene);
 //		ft_atod.c
 double	ft_atod(const char *str);
 //		tools.c
 t_color	normalize_color(t_color color);
 int		is_equal(double a, double b);
-void	ft_putstr_fd(char *s, int fd);
 //		vector_operations.c
 t_vec3	vec3(double x, double y, double z);
 t_vec3	vec3_add(t_vec3 a, t_vec3 b);
 t_vec3	vec3_sub(t_vec3 a, t_vec3 b);
 t_vec3	vec3_mul(t_vec3 v, double t);
-t_vec3	vec3_hadamard(t_vec3 a, t_vec3 b);
 
 #endif

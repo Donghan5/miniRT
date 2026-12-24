@@ -6,127 +6,89 @@
 /*   By: donghank <donghank@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/28 17:39:31 by pzinurov          #+#    #+#             */
-/*   Updated: 2024/12/17 14:29:24 by donghank         ###   ########.fr       */
+/*   Updated: 2026/12/24 13:33:44 by donghank         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minirt.h"
 
 /*
-	change multiple white spaces to single white space
-	@param
-		line: line which want to switch
-	@return
-		new_start: converted line (i.e. convert mult space to single)
+	Checks the syntax of every line, so the later steps can rely on it.
 */
-char	*normalize_line(char **line)
+static t_bool	check_file(int fd)
 {
-	char	*new_line;
-	char	*new_start;
-	char	*line_start;
+	char	*line;
 
-	line_start = *line;
-	new_line = malloc(ft_strlen(*line) + 2);
-	if (!new_line)
-		return (smart_free(*line), *line = NULL, NULL);
-	new_start = new_line;
-	while (**line)
+	line = get_next_line(fd);
+	if (!line)
+		return (0);
+	while (line)
 	{
-		while (**line && !ft_isspace(**line))
-			*new_line++ = *(*line)++;
-		if (!ft_isspace(**line))
-			continue ;
-		*new_line = ' ';
-		while (ft_isspace(**line))
-			(*line)++;
-		if (**line != ',' && new_line != new_start && *(new_line - 1) != ',')
-			new_line++;
+		if (!is_empty_or_comment(line))
+			check_line(line, fd);
+		free(line);
+		line = get_next_line(fd);
 	}
-	*new_line = '\0';
-	smart_free(line_start);
-	*line = new_start;
-	return (new_start);
+	return (1);
 }
 
-/*
-	to stock the all element in the .rt maps
-	@param
-		fd: file discriptor of the map
-		scene: structure which want to stock it
-*/
-static t_bool	do_stock(int fd, t_scene *scene)
+static char	*parse_line(char *line, t_scene *scene)
 {
-	char		*map_line;
-	t_indices	indices;
+	char	*values;
 
-	init_indices(&indices);
-	indices.fd = fd;
-	map_line = get_next_line(fd);
-	if (!map_line)
-		return (0);
-	while (map_line != NULL)
+	values = line;
+	while (ft_isalpha(*values))
+		values++;
+	if (*line == 'A')
+		return (parse_ambient(values, scene));
+	if (*line == 'C')
+		return (parse_camera(values, scene));
+	if (*line == 'L' || *line == 'l')
+		return (parse_light(values, scene));
+	if (!ft_strncmp(line, "pl", 2))
+		return (parse_plane(values, scene));
+	if (!ft_strncmp(line, "sp", 2))
+		return (parse_sphere(values, scene));
+	if (!ft_strncmp(line, "cy", 2))
+		return (parse_cylinder(values, scene));
+	return (parse_cone(values, scene));
+}
+
+static void	parse_file(int fd, t_scene *scene)
+{
+	char	*line;
+	char	*error;
+
+	line = get_next_line(fd);
+	while (line)
 	{
-		if (!is_empty_or_comment(map_line))
+		if (!is_empty_or_comment(line))
 		{
-			normalize_line(&map_line);
-			if (!map_line)
-				return (0);
-			process_parse(map_line, scene, &indices);
+			error = parse_line(line, scene);
+			if (error)
+				exit_error(fd, line, scene, error);
 		}
-		free(map_line);
-		map_line = get_next_line(fd);
+		free(line);
+		line = get_next_line(fd);
 	}
-	return (1);
 }
 
 /*
-	To check the validity of the line
-	@param
-		fd: file descriptor of the map
-*/
-static t_bool	validate(int fd)
-{
-	char	*map_line;
-
-	map_line = get_next_line(fd);
-	if (!map_line)
-		return (0);
-	while (map_line != NULL)
-	{
-		if (!is_empty_or_comment(map_line))
-			check_validity(map_line, fd);
-		free(map_line);
-		map_line = get_next_line(fd);
-	}
-	return (1);
-}
-
-/*
-	parse and stock all informations
-	<general logic>
-	1. parsing the map_line (read by gnl) by separating white-space
-	2. verify element (map_infos[0] is char) the other have just comma(,) and num
-	3. separate the case --> stock each structures
-	@param
-		path: path of the file
-		scene: struct information
-		type: type of information
-		fd: file descriptor of path (map with .rt extension)
+	The file is read three times: to check it, to count the objects, and to
+	fill the scene.
 */
 void	parse_scene(char *path, t_scene *scene)
 {
 	int	fd;
 
 	fd = open(path, O_RDONLY);
-	if (fd < 0 || !validate(fd))
-	{
-		close(fd);
-		handle_error("Fail to open the file");
-	}
+	if (fd < 0 || !check_file(fd))
+		exit_error(fd, NULL, NULL, OPEN_ERR);
 	close(fd);
 	init_scene(path, scene);
 	fd = open(path, O_RDONLY);
-	if (fd < 0 || !do_stock(fd, scene))
-		exit_error(0, NULL, scene, "Fail to open the file");
+	if (fd < 0)
+		exit_error(fd, NULL, scene, OPEN_ERR);
+	parse_file(fd, scene);
 	close(fd);
 }

@@ -6,7 +6,7 @@
 /*   By: pzinurov <pzinurov@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/07 20:49:17 by pzinurov          #+#    #+#             */
-/*   Updated: 2024/12/15 17:05:38 by pzinurov         ###   ########.fr       */
+/*   Updated: 2026/12/24 13:34:13 by donghank         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,12 +25,4 @@ t_color	normalize_color(t_color color)
 	color.g = (int)fmin(255, fmax(0, color.g));
 	color.b = (int)fmin(255, fmax(0, color.b));
 	return (color);
-}
-
-void	ft_putstr_fd(char *s, int fd)
-{
-	int	len;
-
-	len = ft_strlen(s);
-	write(fd, s, len);
 }

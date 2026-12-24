@@ -59,7 +59,6 @@ More scenes are available in `maps/`. `error.rt` and `error2.rt` are deliberatel
 
 ## Limitations
 
-- The code does not compile as is with GCC 15, which treats the `mlx_hook` callback types as errors.
 - Rendering runs on the CPU in a single thread, so full-quality rendering of large scenes is slow.
 
 ## Structure
